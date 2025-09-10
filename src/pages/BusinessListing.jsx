@@ -1,24 +1,38 @@
 // IMPORT AREA
-import React, { useState } from 'react'
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
-// FUNCTION DEFINACTION AREA
+const BASE_URL = "http://localhost:1337"; // Strapi backend
+
 export default function BusinessListing() {
-    //2.1 HOOK VARIABLE
-    const [businessList,setBusinessList] = useState([{name:"An item"},{name:"A second item"},{name:"A third item"},{name:"A fourth item"},{name:"And a fifth one"}]);
+  const [businessList, setBusinessList] = useState([]);
 
-    //2.2 FUNCTION DEFENATION AREA
+  useEffect(() => {
+    axios
+      .get(`${BASE_URL}/api/businesses?pagination[page]=1&pagination[pageSize]=100`)
+      .then((response) => {
+        console.log("API Response:", response?.data?.data);
+        setBusinessList(response?.data?.data || []); // Null check
+      })
+      .catch((error) => {
+        console.error("API Error:", error);
+      });
+  }, []);
 
-
-    //2.3 RETURN STATEMENT
   return (
-      <div>
-        <ul class="list-group">
-                <li class="list-group-item">An item</li>
-                <li class="list-group-item">A second item</li>
-                <li class="list-group-item">A third item</li>
-                <li class="list-group-item">A fourth item</li>
-                <li class="list-group-item">And a fifth one</li>
-        </ul>  
+    <div>
+      <h3 className="mb-3">Business List</h3>
+      <ul className="list-group">
+        {businessList.length > 0 ? (
+          businessList.map((cv) => (
+            <li key={cv.id} className="list-group-item">
+              {cv.name || "No Name"}
+            </li>
+          ))
+        ) : (
+          <li className="list-group-item">No businesses found</li>
+        )}
+      </ul>
     </div>
-  )
+  );
 }
